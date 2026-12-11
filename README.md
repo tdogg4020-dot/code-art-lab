@@ -1,5 +1,9 @@
 # Code art lab
 
+[![Code art lab website](previews/website.jpg)](https://claude.ai/artifact/NHKkvDJzuPwUz9TipqJ6za)
+
+### [▶ View the website](https://claude.ai/artifact/NHKkvDJzuPwUz9TipqJ6za)
+
 Glitchy eyes and cinematic loops, made entirely of code.
 Free to download and remix.
 
