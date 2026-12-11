@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code art lab</title>
+<meta name="description" content="Glitchy eyes and cinematic loops, made entirely of code. Free to download and remix.">
+<meta property="og:image" content="previews/website.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050102;--ink:#f3e6e6;--dim:#b49a9c;--red:#e0112b;--deep:#5c0010;--panel:rgba(8,2,3,.86);--line:rgba(224,17,43,.28)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;cursor:crosshair}
+h1,h2,h3{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:800;line-height:1.05;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+nav{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px max(4vw,16px);background:linear-gradient(rgba(5,1,2,.95),rgba(5,1,2,.6) 70%,rgba(5,1,2,0))}
+nav b{font:800 17px "JetBrains Mono",monospace;margin-right:auto;color:var(--red);white-space:nowrap}
+nav a{text-decoration:none;color:var(--dim);font-size:15px;padding:10px 12px;border-radius:10px;white-space:nowrap}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);background:rgba(224,17,43,.18)}
+main{position:relative;z-index:3}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:rgba(20,4,7,.85);text-decoration:none;font-weight:600;font-size:15px}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{border-color:#ff3b55}
+.band{padding:clamp(40px,7vw,96px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.note{font-size:14px;color:var(--dim);margin-top:10px;min-height:1.2em}
+</style>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav aria-label="Sections">
+  <b>[ CODE//ART ]</b>
+  <button id="ownerBtn" aria-pressed="false">Owner tools</button>
+</nav>
+
+<main id="view"></main>
+
+<style>
+.hero{background:linear-gradient(to top,rgba(5,1,2,.9),rgba(5,1,2,0) 55%);min-height:92vh;min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(5vw,16px) clamp(32px,7vh,80px);pointer-events:none}
+.hero>*{pointer-events:auto;max-width:1240px}
+.hero h1{font-size:clamp(40px,7.5vw,92px);color:#fff;text-shadow:0 0 30px rgba(224,17,43,.8),0 0 2px #000}
+.hero p{font-size:clamp(16px,1.6vw,19px);color:#e8cfd1;max-width:48ch;margin:16px 0 22px;text-shadow:0 0 8px #000}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.card .thumb{aspect-ratio:16/10;background:#000;position:relative;overflow:hidden}
+.card video,.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card div.body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:22px}
+.card p{margin:0;color:#d9c3c5;flex:1}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap}
+.allbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:0 0 24px}
+.allbar h2{font-size:clamp(30px,4.4vw,52px)}
+.pv h1{font-size:clamp(36px,6vw,72px);margin-bottom:14px;text-shadow:0 0 24px rgba(224,17,43,.7)}
+.pv .lead{max-width:62ch;color:#e3cdcf;font-size:17px;margin:0 0 16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.tags li{font-size:13px;padding:4px 10px;border-radius:8px;background:rgba(224,17,43,.16);color:#ffc9cf;font-family:"JetBrains Mono",monospace}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:26px}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.player{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);justify-self:center;width:100%}
+.player.tall{max-width:360px}
+.player video{display:block;width:100%}
+.snd{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(5,1,2,.75);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.panel h2{font-size:20px;margin-bottom:12px}
+.files{list-style:none;margin:0 0 6px;padding:0}
+.files li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(224,17,43,.14)}
+.files li:first-child{border-top:0}
+.files span{margin-right:auto;font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.files small{color:var(--dim);font:12px Inter,sans-serif;display:block}
+.files .btn{min-height:40px;padding:0 12px;font-size:14px}
+.run{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.run li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.run li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--red);font:800 14px "JetBrains Mono",monospace}
+code{font:14px/1.5 "JetBrains Mono",monospace;background:rgba(224,17,43,.15);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+footer{position:relative;z-index:3;padding:36px max(5vw,16px) 50px;color:var(--dim);font-size:14px;text-align:center}
+dialog{width:min(1100px,94vw);height:min(86vh,900px);padding:0;border:1px solid var(--line);border-radius:16px;background:#0a0204;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+.dlg{display:flex;flex-direction:column;height:100%}
+.dh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.dh b{margin-right:auto;font:700 14px "JetBrains Mono",monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog pre{flex:1;margin:0;padding:16px;overflow:auto;font:13px/1.55 "JetBrains Mono",monospace;color:#f0dcdc;white-space:pre;tab-size:4}
+</style>
+<footer>Drawn in characters with WebGL. The projects are Python, OpenCV and NumPy. Free to download, break and remix.</footer>
+<dialog id="dlg"><div class="dlg"><div class="dh"><b id="dt">file</b><button class="btn" id="copy">Copy</button><button class="btn" id="close">Close</button></div><pre id="code">Loading…</pre></div></dialog>
+
+<style>
+#ownerBtn{display:none;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--red);background:transparent;font-size:14px;font-weight:600;color:#ffb3bc}
+#ownerBtn[aria-pressed=true]{background:var(--red);color:#fff}
+.ownbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0;padding:12px;border:1px dashed var(--red);border-radius:14px;background:rgba(224,17,43,.08)}
+.ownbar b{width:100%;font-size:13px;color:#ffb3bc;font-weight:600}
+.card.add{align-items:center;justify-content:center;min-height:260px;border-style:dashed;cursor:pointer;font:700 18px "JetBrains Mono",monospace;color:#ffb3bc;background:rgba(224,17,43,.06)}
+#ed{width:min(760px,94vw);height:auto;max-height:90vh}
+#ed form{padding:18px;display:grid;gap:14px;overflow:auto;max-height:calc(90vh - 60px)}
+#ed label{display:grid;gap:6px;font-size:14px;color:#e8cfd1}
+#ed input[type=text],#ed textarea{font:16px Inter,sans-serif;color:var(--ink);background:#14050a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+#ed textarea{min-height:96px;resize:vertical}
+#ed .row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+#ed .row label{display:flex;align-items:center;gap:8px}
+#ed input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+#ed .up{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px}
+#ed .up small{color:var(--dim)}
+#ed .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;position:sticky;bottom:-18px;background:#0a0204;padding:12px 0}
+#ed .foot .danger{margin-right:auto;border-color:#ff3b55;color:#ff8a98}
+.files .x{border-color:#5a1520;color:#ff8a98}
+</style>
+<dialog id="ed"><div class="dh"><b id="edTitle">Edit project</b><button class="btn" id="edClose" type="button">Close</button></div>
+<form id="edForm">
+  <label>Name<input type="text" id="f-name" required maxlength="60"></label>
+  <label>One-line summary (shown on the card)<input type="text" id="f-short" maxlength="160"></label>
+  <label>Description<textarea id="f-text" maxlength="1500"></textarea></label>
+  <label>Tags, separated by commas<input type="text" id="f-tags" maxlength="200"></label>
+  <label>How to run it, one step per line (wrap commands in `backticks`)<textarea id="f-run" maxlength="1500"></textarea></label>
+  <div class="row"><label><input type="checkbox" id="f-tall"> Tall (vertical) video</label><label><input type="checkbox" id="f-sound"> Video has sound</label></div>
+  <div class="up"><span>Preview video (MP4 or WebM)</span><input type="file" id="f-video" accept="video/mp4,video/webm"><small id="s-video"></small></div>
+  <div class="up"><span>Cover image (JPG or PNG)</span><input type="file" id="f-poster" accept="image/jpeg,image/png,image/webp"><small id="s-poster"></small></div>
+  <div class="up"><span>Add code files (.py, .md, .txt, .bat, .sh, .json). They show in the file list and go into the download.</span><input type="file" id="f-files" multiple accept=".py,.md,.txt,.bat,.sh,.json,.csv,text/plain"><small id="s-files"></small></div>
+  <div class="foot"><button class="btn danger" type="button" id="edDelete">Delete project</button><button class="btn" type="button" id="edCancel">Cancel</button><button class="btn main" type="submit" id="edSave">Save</button></div>
+  <div class="note" id="edNote" role="status"></div>
+</form></dialog>
+
+<script>
+{
+// ------------------------------------------------------------------ data
+// Built-in projects. Anything the owner edits is saved in the page's database
+// and shown instead of these.
+const DEFAULTS = [
+  {id:"cinematic-eye", name:"Cinematic Eye", order:1, tall:false, sound:false, zip:"zips/cinematic-eye.zip",
+   short:"A huge bloodshot eye, made of characters, that follows your hand through your webcam.",
+   text:"A huge, bloodshot eye printed out of brackets, numbers and letters follows the palm of your hand through your webcam. Glitch bursts tear the picture apart, and a side panel shows the hand tracking live: palm position, landmarks, camera and tracking speed.",
+   tags:["Webcam hand tracking","MediaPipe","OpenCV","Real time"],
+   files:[["hand_signal.py","All the code"],["README.md","How it works and options"],["requirements.txt","Packages it needs"],["run_windows.bat","Windows: double-click"],["run_mac_linux.sh","Mac and Linux"]],
+   run:["Unzip the folder.","Windows: double-click `run_windows.bat`. Mac: run `./run_mac_linux.sh`.","Hold your palm up inside the box. No webcam? Run `python hand_signal.py --demo` and steer with the mouse."]},
+  {id:"eye-loop", name:"Eye Loop", order:2, tall:true, sound:false, zip:"zips/eye-loop.zip",
+   short:"A realistic eye shatters, and you fly through a night city of character skyscrapers.",
+   text:"A seamless 24-second loop. A realistic eye looks around and blinks, the camera dives into the pupil, the eye shatters like glass, and you fly down a street of character skyscrapers at night, with people walking, street lamps and lightning, until the eye re-forms.",
+   tags:["3D city","Shatter effect","Seamless loop","Exports MP4"],
+   files:[["ascii_eye_loop.py","All the code"],["README.md","Timeline and options"],["requirements.txt","Packages it needs"],["run_windows.bat","Windows: double-click"],["run_mac_linux.sh","Mac and Linux"]],
+   run:["Unzip the folder.","Windows: double-click `run_windows.bat`. Mac: run `./run_mac_linux.sh`.","To save it as a video: `python ascii_eye_loop.py --export loop.mp4`"]},
+  {id:"code-art-edit", name:"Code Art Edit", order:3, tall:true, sound:true, zip:"zips/code-art-edit.zip",
+   short:"A beat-synced montage of twenty-plus scenes, with music generated by the code.",
+   text:"A beat-synced montage of more than twenty character-art scenes inside an app window, with code scrolling behind. It uses the other two projects. The deep, distorted soundtrack is generated by the same code, so every cut and glitch lands on the beat.",
+   tags:["Montage edit","Generated music","Glitch sync","Uses the other two"],
+   files:[["code_art_edit.py","The edit, scenes and music"],["ascii_eye_loop.py","Eye, shatter and city"],["hand_signal.py","The cinematic eye"],["README.md","How to change the edit"],["requirements.txt","Packages it needs"],["run_windows.bat","Windows: double-click"],["run_mac_linux.sh","Mac and Linux"]],
+   run:["Unzip the folder.","Windows: double-click `run_windows.bat`. It renders `code_art_edit.mp4` with sound and opens it.","Change the order of scenes in `GRID` and `MONTAGE` inside `code_art_edit.py`."]}
+].map(p => ({...p, video:`projects/${p.id}/preview.mp4`, poster:`projects/${p.id}/poster.jpg`,
+  files:p.files.map(([name, desc]) => ({name, desc, url:`projects/${p.id}/code/${name}.txt`}))}));
+const ALL_ZIP = "zips/all-projects.zip";
+const GH = "https://github.com/tdogg4020-dot/code-art-lab";
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => typeof u === "string" && (u.startsWith("zips/") || u.startsWith("projects/")) ? u : "";
+const rich = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "project";
+
+let saved = {};            // id -> doc from the database (edits and new projects)
+let removed = new Set();   // built-in projects the owner deleted
+const list = () => {
+  const out = DEFAULTS.filter(d => !removed.has(d.id)).map(d => saved[d.id] ? {...d, ...saved[d.id]} : d);
+  Object.values(saved).forEach(s => { if (!DEFAULTS.some(d => d.id === s.id) && !s.deleted) out.push(s); });
+  return out.filter(p => !p.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+};
+
+// ------------------------------------------------------------------ views
+let owner = false, ownerOn = false;
+const home = P => `
+<section class="hero">
+  <h1>Code art lab</h1>
+  <p>Glitchy art made of brackets, letters and numbers, written in Python. Move your cursor: they're watching. Pick a project, read every line and download it.</p>
+  <div>${P[0] ? `<a class="btn main" href="#${esc(P[0].id)}">Start with ${esc(P[0].name)}</a>` : ""}</div>
+</section>
+<section class="band" id="list"><div class="wrap">
+  <div class="allbar"><h2>All projects</h2><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn main" data-dl="all">Download all</button><a class="btn" href="${GH}">Get it on GitHub</a></div></div>
+  <div class="cards">${P.map((p, i) => `
+    <article class="card">
+      <a class="thumb" href="#${esc(p.id)}" aria-label="${esc(p.name)}">${safeUrl(p.video) ? `<video src="${safeUrl(p.video)}" poster="${safeUrl(p.poster)}" muted loop playsinline preload="none"></video>` : safeUrl(p.poster) ? `<img src="${safeUrl(p.poster)}" alt="">` : ""}</a>
+      <div class="body"><h3>${esc(p.name)}</h3><p>${esc(p.short)}</p>
+        <div class="acts"><a class="btn main" href="#${esc(p.id)}">Open</a><button class="btn" data-dl="${esc(p.id)}">Download</button>
+        ${ownerOn ? `<button class="btn" data-edit="${esc(p.id)}">Edit</button><button class="btn" data-move="${i},-1" aria-label="Move ${esc(p.name)} earlier">↑</button><button class="btn" data-move="${i},1" aria-label="Move ${esc(p.name)} later">↓</button>` : ""}</div>
+        <div class="note" data-note="${esc(p.id)}"></div></div>
+    </article>`).join("")}
+    ${ownerOn ? `<button class="card add" data-new="1">+ Add a project</button>` : ""}</div>
+  <div class="note" data-note="all"></div>
+</div></section>`;
+
+const page = p => `
+<section class="band pv" style="padding-top:110px"><div class="wrap">
+  <h1>${esc(p.name)}</h1>
+  <p class="lead">${esc(p.text)}</p>
+  <ul class="tags">${(p.tags || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn main" data-dl="${esc(p.id)}">Download folder (${esc(p.id)}.zip)</button><a class="btn" href="${GH}/tree/main/${encodeURIComponent(p.id)}">View on GitHub</a><a class="btn" href="#all">All projects</a>
+  ${ownerOn ? `<button class="btn" data-edit="${esc(p.id)}">Edit this project</button>` : ""}</div>
+  <div class="note" data-note="${esc(p.id)}"></div>
+  <div class="split">
+    <div class="player${p.tall ? " tall" : ""}">${safeUrl(p.video) ? `<video src="${safeUrl(p.video)}" poster="${safeUrl(p.poster)}" muted loop playsinline autoplay></video>
+      ${p.sound ? `<button class="snd" id="snd">Sound on</button>` : ""}` : safeUrl(p.poster) ? `<img src="${safeUrl(p.poster)}" alt="" style="width:100%;display:block">` : `<p style="padding:40px;color:var(--dim)">No preview yet.</p>`}</div>
+    <div class="panel">
+      <h2>Files in ${esc(p.id)}/</h2>
+      <ul class="files">${(p.files || []).map((f, i) => `<li><span>${esc(f.name)}<small>${esc(f.desc)}</small></span>
+        <button class="btn" data-view="${i}">View</button><button class="btn" data-cp="${i}">Copy</button>
+        ${ownerOn ? `<button class="btn x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">Remove</button>` : ""}</li>`).join("") || `<li><span>No files yet.</span></li>`}</ul>
+      <h2 style="margin-top:22px">Run it</h2>
+      <ol class="run">${(p.run || []).map(r => `<li><span>${rich(r)}</span></li>`).join("")}</ol>
+    </div>
+  </div>
+</div></section>`;
+
+const view = document.getElementById("view");
+const navEl = document.querySelector("nav");
+let cur = null;
+const drawNav = P => {
+  const id = location.hash.slice(1);
+  navEl.querySelectorAll("a").forEach(a => a.remove());
+  const btn = document.getElementById("ownerBtn");
+  [["all", "All"], ...P.map(p => [p.id, p.name])].forEach(([r, n]) => {
+    const a = document.createElement("a"); a.href = "#" + r; a.textContent = n;
+    if ((P.some(p => p.id === id) ? id : "all") === r) a.setAttribute("aria-current", "page");
+    navEl.insertBefore(a, btn);
+  });
+};
+const route = (keepScroll) => {
+  const P = list();
+  const id = location.hash.slice(1);
+  const p = P.find(x => x.id === id);
+  cur = p || null;
+  view.innerHTML = p ? page(p) : home(P);
+  drawNav(P);
+  if (!keepScroll) { if (p) scrollTo(0, 0); else if (id === "all") document.getElementById("list").scrollIntoView(); }
+  bind();
+};
+
+// ------------------------------------------------------------------ actions
+let dl = null, db = null, assets = null;
+const note = (id, t) => { const n = view.querySelector(`[data-note="${CSS.escape(id)}"]`); if (n) n.textContent = t; };
+const getText = async f => { const u = safeUrl(f.url); if (!u) throw new Error("bad url"); return (await fetch(u)).text(); };
+const dlg = document.getElementById("dlg"), pre = document.getElementById("code");
+let shown = "";
+
+let JSZipP = null;
+const jszip = () => JSZipP || (JSZipP = new Promise((res, rej) => {
+  const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+  s.onload = () => res(window.JSZip); s.onerror = rej; document.head.appendChild(s);
+}));
+const bundle = async (P) => {
+  const JSZip = await jszip(), z = new JSZip();
+  for (const p of P) {
+    if (safeUrl(p.zip) && !(saved[p.id] && saved[p.id].files)) { z.file(p.id + ".zip", await (await fetch(safeUrl(p.zip))).blob()); continue; }
+    for (const f of p.files || []) z.file(p.id + "/" + f.name, await getText(f));
+  }
+  return z.generateAsync({type: "blob"});
+};
+
+function bind() {
+  view.querySelectorAll(".card video").forEach(v => {
+    const t = v.parentElement;
+    t.addEventListener("pointerenter", () => v.play().catch(() => {}));
+    t.addEventListener("pointerleave", () => v.pause());
+  });
+  const snd = document.getElementById("snd");
+  if (snd) snd.addEventListener("click", () => {
+    const v = snd.parentElement.querySelector("video");
+    v.muted = !v.muted; snd.textContent = v.muted ? "Sound on" : "Sound off";
+    if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
+  });
+  view.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", async () => {
+    const f = cur.files[+b.dataset.view];
+    document.getElementById("dt").textContent = cur.id + "/" + f.name;
+    pre.textContent = "Loading…"; dlg.showModal();
+    try { shown = await getText(f); pre.textContent = shown; } catch { pre.textContent = "Could not load this file."; }
+  }));
+  view.querySelectorAll("[data-cp]").forEach(b => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(await getText(cur.files[+b.dataset.cp])); b.textContent = "Copied"; }
+    catch { b.textContent = "Use View"; }
+    setTimeout(() => b.textContent = "Copy", 1600);
+  }));
+  view.querySelectorAll("[data-dl]").forEach(b => b.addEventListener("click", async () => {
+    const id = b.dataset.dl, P = list();
+    if (!dl) {                          // a normal website: just link to the zip
+      const p = P.find(x => x.id === id), href = id === "all" ? ALL_ZIP : safeUrl(p && p.zip);
+      if (!href) { note(id, "Use the GitHub button: Code, then Download ZIP."); return; }
+      const a = document.createElement("a"); a.href = href; a.download = (id === "all" ? "all-projects" : id) + ".zip";
+      document.body.appendChild(a); a.click(); a.remove();
+      note(id, "Downloading. Unzip it and double-click the run file."); return;
+    }
+    note(id, "Preparing…");
+    try {
+      let data, fname = (id === "all" ? "all-projects" : id) + ".zip";
+      const unchanged = p => safeUrl(p.zip) && !(saved[p.id] && saved[p.id].files);
+      if (id === "all") data = (P.length === 3 && P.every(p => DEFAULTS.some(d => d.id === p.id) && unchanged(p)))
+        ? await (await fetch(ALL_ZIP)).blob() : await bundle(P);
+      else { const p = P.find(x => x.id === id); data = unchanged(p) ? await (await fetch(safeUrl(p.zip))).blob() : await bundle([p]).then(async b => b); }
+      await dl.save({filename: fname, data});
+      note(id, "Saved. Unzip it and double-click the run file.");
+    } catch { note(id, "The download was cancelled or blocked."); }
+  }));
+  // Owner tools
+  view.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => openEditor(list().find(p => p.id === b.dataset.edit))));
+  view.querySelectorAll("[data-new]").forEach(b => b.addEventListener("click", () => openEditor(null)));
+  view.querySelectorAll("[data-move]").forEach(b => b.addEventListener("click", async () => {
+    const [i, d] = b.dataset.move.split(",").map(Number), P = list(), j = i + d;
+    if (j < 0 || j >= P.length) return;
+    [P[i], P[j]] = [P[j], P[i]];
+    for (let k = 0; k < P.length; k++) await saveDoc(P[k], {order: k + 1});
+  }));
+  view.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", async () => {
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure?"; return; }
+    const files = cur.files.filter((_, i) => i !== +b.dataset.rm);
+    await saveDoc(cur, {files});
+  }));
+}
+document.getElementById("close").addEventListener("click", () => dlg.close());
+document.getElementById("copy").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText(shown); e.target.textContent = "Copied"; } catch { e.target.textContent = "Select it"; }
+  setTimeout(() => e.target.textContent = "Copy", 1600);
+});
+addEventListener("hashchange", () => route());
+
+// ------------------------------------------------------------------ saving (owner only)
+const plain = p => ({id: p.id, name: p.name, short: p.short || "", text: p.text || "", tags: p.tags || [], run: p.run || [],
+  tall: !!p.tall, sound: !!p.sound, video: safeUrl(p.video), poster: safeUrl(p.poster), zip: safeUrl(p.zip),
+  files: (p.files || []).map(f => ({name: String(f.name), desc: String(f.desc || ""), url: safeUrl(f.url)})), order: p.order ?? 99});
+async function saveDoc(p, change) {
+  if (!db) return;
+  const doc = {...plain(p), ...change};
+  await db.doc("projects/" + p.id).set(doc);
+  saved[p.id] = doc;
+  if (doc.deleted && DEFAULTS.some(x => x.id === p.id)) removed.add(p.id);
+  if (!ed.open) route(true);
+}
+
+const ed = document.getElementById("ed"), edForm = document.getElementById("edForm"), edNote = document.getElementById("edNote");
+const $ = id => document.getElementById(id);
+let editing = null, pending = {};
+function openEditor(p) {
+  editing = p; pending = {};
+  $("edTitle").textContent = p ? "Edit " + p.name : "New project";
+  $("f-name").value = p ? p.name : ""; $("f-short").value = p ? p.short || "" : "";
+  $("f-text").value = p ? p.text || "" : ""; $("f-tags").value = p ? (p.tags || []).join(", ") : "";
+  $("f-run").value = p ? (p.run || []).join("\n") : "Unzip the folder.\nRun `python main.py`";
+  $("f-tall").checked = p ? !!p.tall : true; $("f-sound").checked = p ? !!p.sound : false;
+  ["f-video", "f-poster", "f-files"].forEach(i => $(i).value = "");
+  $("s-video").textContent = p && p.video ? "Current video kept unless you pick a new one." : "";
+  $("s-poster").textContent = p && p.poster ? "Current image kept unless you pick a new one." : "";
+  $("s-files").textContent = p ? `${(p.files || []).length} file(s) now. New ones are added.` : "";
+  $("edDelete").style.display = p ? "" : "none"; $("edDelete").textContent = "Delete project"; $("edDelete").dataset.sure = "";
+  edNote.textContent = ""; ed.showModal();
+}
+const upload = async (file, as) => {
+  if (!assets) throw new Error("Uploads aren't available in this view.");
+  const blob = as ? new Blob([await file.arrayBuffer()], {type: as}) : file;
+  return (await assets.upload(blob)).url;
+};
+$("f-video").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return;
+  $("s-video").textContent = "Uploading…"; try { pending.video = await upload(f); $("s-video").textContent = "Uploaded."; } catch (err) { $("s-video").textContent = err.message || "Upload failed."; } });
+$("f-poster").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return;
+  $("s-poster").textContent = "Uploading…"; try { pending.poster = await upload(f); $("s-poster").textContent = "Uploaded."; } catch (err) { $("s-poster").textContent = err.message || "Upload failed."; } });
+$("f-files").addEventListener("change", async e => {
+  pending.files = pending.files || [];
+  for (const f of e.target.files) {
+    $("s-files").textContent = "Uploading " + f.name + "…";
+    try { pending.files.push({name: f.name, desc: "", url: await upload(f, "text/plain")}); }
+    catch (err) { $("s-files").textContent = err.message || "Upload failed."; return; }
+  }
+  $("s-files").textContent = `Uploaded ${pending.files.length} file(s). They're added when you save.`;
+});
+edForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db) { edNote.textContent = "Saving isn't available in this view."; return; }
+  const P = list(), name = $("f-name").value.trim();
+  let id = editing ? editing.id : slug(name);
+  if (!editing) while (P.some(p => p.id === id)) id += "-2";
+  const base = editing || {id, order: P.length + 1, files: []};
+  const doc = {...plain(base), id, name, short: $("f-short").value.trim(), text: $("f-text").value.trim(),
+    tags: $("f-tags").value.split(",").map(s => s.trim()).filter(Boolean),
+    run: $("f-run").value.split("\n").map(s => s.trim()).filter(Boolean),
+    tall: $("f-tall").checked, sound: $("f-sound").checked, deleted: false};
+  if (pending.video) doc.video = pending.video;
+  if (pending.poster) doc.poster = pending.poster;
+  if (pending.files) doc.files = [...doc.files, ...pending.files];
+  edNote.textContent = "Saving…";
+  try { await db.doc("projects/" + id).set(doc); saved[id] = doc; ed.close(); if (!editing) location.hash = id; else route(true); }
+  catch { edNote.textContent = "Couldn't save. Only the owner and editors can change the site."; }
+});
+$("edDelete").addEventListener("click", async () => {
+  const b = $("edDelete");
+  if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Click again to delete"; return; }
+  try { await saveDoc(editing, {deleted: true}); ed.close(); location.hash = "all"; route(true); }
+  catch { edNote.textContent = "Couldn't delete."; }
+});
+["edClose", "edCancel"].forEach(i => $(i).addEventListener("click", () => ed.close()));
+
+const ownerBtn = document.getElementById("ownerBtn");
+ownerBtn.addEventListener("click", () => {
+  ownerOn = !ownerOn; ownerBtn.setAttribute("aria-pressed", ownerOn);
+  try { localStorage.setItem("ownerOn", ownerOn ? "1" : ""); } catch {}
+  route(true);
+});
+
+route();
+
+// Platform capabilities light up when available
+if (window.claude && window.claude.use) {
+  window.claude.use("downloads").then(d => { dl = d; }).catch(() => {});
+  window.claude.use("db").then(d => {
+    db = d; if (!d) return;
+    d.collection("projects").onSnapshot(snap => {
+      const next = {}; removed = new Set();
+      snap.docs.forEach(s => { const v = s.data(); if (v && v.id) { next[v.id] = {...v}; if (v.deleted && DEFAULTS.some(x => x.id === v.id)) removed.add(v.id); } });
+      saved = next;
+      if (!(ed.open)) route(true);
+    }, () => {});
+  }).catch(() => {});
+  window.claude.use("user").then(async u => {
+    owner = !!(u && ((await u.isOwner()) || (await u.canEdit())));
+    if (!owner) return;
+    window.claude.use("assets").then(a => { assets = a; }).catch(() => {});
+    ownerBtn.style.display = "inline-flex";
+    try { ownerOn = localStorage.getItem("ownerOn") === "1"; } catch {}
+    ownerBtn.setAttribute("aria-pressed", ownerOn);
+    route(true);
+  }).catch(() => {});
+}
+}
+// ------------------------------------------------------------------ 3D background, printed in characters
+// Raw WebGL, no library: pass 1 ray-traces the eyes and the city at 2x the
+// character grid; pass 2 turns each cell into one character.
+{
+  const cv = document.getElementById("gl");
+  const gl = cv.getContext("webgl", {antialias: false, alpha: false});
+  if (gl) {
+    const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";
+    const SCENE = `
+precision highp float;
+uniform vec2 res; uniform float time; uniform vec3 ro, look;
+uniform vec4 eyes[10]; uniform float lid[10];
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float city(vec3 p, out vec2 id){
+  p.z += time * 2.0;
+  id = floor(p.xz / 2.4);
+  vec2 q = mod(p.xz, 2.4) - 1.2;
+  float on = step(.55, hash(id + 3.));
+  float h = (.5 + pow(hash(id), 2.) * 4.) * on;
+  float w = .35 + hash(id + 7.) * .55;
+  vec3 d = abs(vec3(q.x, p.y + 6. - h * .5, q.y)) - vec3(w, h * .5, w);
+  float box = length(max(d, 0.)) + min(max(d.x, max(d.y, d.z)), 0.);
+  float cellEdge = 1.2 - max(abs(q.x), abs(q.y)) + .05;
+  return min(min(box, max(cellEdge, .04)), p.y + 6.);
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5 * res) / res.y;
+  vec3 f = normalize(-ro), r = normalize(cross(f, vec3(0, 1, 0))), u = cross(r, f);
+  vec3 rd = normalize(f * 1.9 + uv.x * r + uv.y * u);
+  vec3 L = normalize(vec3(-.4, .6, .7));
+  vec3 col = vec3(.0);
+  float tmin = 60.; int hit = -1; vec4 E = vec4(0);  float K = 0.;
+  for (int i = 0; i < 10; i++) {
+    vec3 oc = ro - eyes[i].xyz; float b = dot(oc, rd), c = dot(oc, oc) - eyes[i].w * eyes[i].w, h = b * b - c;
+    if (h > 0.) { float t = -b - sqrt(h); if (t > 0. && t < tmin) { tmin = t; hit = i; E = eyes[i]; K = lid[i]; } }
+  }
+  if (hit >= 0) {
+    vec3 p = ro + rd * tmin, n = (p - E.xyz) / E.w, d = normalize(look - E.xyz);
+    float ca = clamp(dot(n, d), -1., 1.), ang = acos(ca);
+    vec3 a1 = normalize(cross(d, vec3(0.001, 1, 0))), a2 = cross(d, a1);
+    float th = atan(dot(n, a2), dot(n, a1));
+    vec3 c = vec3(.95, .88, .86) * (.75 + .25 * ca);
+    float v = noise(vec2(th * 3., ang * 4.) + E.w * 9.);
+    c = mix(c, vec3(.75, .03, .08), smoothstep(.04, .0, abs(v - .5)) * smoothstep(.6, 1.6, ang));
+    if (ang < .52) {
+      float fib = noise(vec2(th * 14., ang * 3.));
+      c = mix(vec3(.7, .02, .08), vec3(1., .55, .5), fib) * (1. - .7 * smoothstep(.42, .52, ang));
+      c *= .6 + .4 * smoothstep(.22, .38, ang);
+      if (ang < .2) c = vec3(.0);
+    }
+    float top = .78 - 1.9 * K;
+    float lidm = step(top, n.y) + step(n.y, -.74);
+    vec3 skin = vec3(.35, .02, .04) * (.7 + .3 * noise(p.xy * 9.));
+    c = mix(c, skin, clamp(lidm, 0., 1.));
+    c *= 1. - .85 * smoothstep(.07, .0, abs(n.y - top)) - .7 * smoothstep(.06, .0, abs(n.y + .74));
+    float diff = max(dot(n, L), 0.) * .6 + .5;
+    float spec = pow(max(dot(reflect(rd, n), L), 0.), 50.) * (1. - lidm);
+    col = c * diff + spec * .9;
+    col = mix(col, vec3(0.), smoothstep(12., 24., tmin));
+  } else {
+    float t = .5; vec2 id; float dd = 1.;
+    for (int i = 0; i < 70; i++) {
+      vec3 p = ro + rd * t; dd = city(p, id);
+      if (dd < .01 || t > 40.) break;
+      t += dd;
+    }
+    if (t < 40.) {
+      vec3 p = ro + rd * t;
+      vec3 c = vec3(.30, .0, .03);
+      if (p.y > -5.95) {
+        vec2 w = vec2(floor((p.x + p.z) * 2.2), floor(p.y * 2.2));
+        if (hash(w + id * 3.) > .78) c = vec3(1., .2, .22);
+      } else c = vec3(.08, 0., .01);
+      col = mix(c, vec3(0.), smoothstep(6., 26., t));
+    }
+  }
+  gl_FragColor = vec4(col, 1.);
+}`;
+    const ASCII = `
+precision highp float;
+uniform sampler2D tS, tG; uniform float n, cs, time; uniform vec2 grid;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 cell = floor(gl_FragCoord.xy / cs);
+  vec3 c = texture2D(tS, (cell + .5) / grid).rgb;
+  float l = max(c.r, max(c.g, c.b));
+  float idx = l < .07 ? 0. : floor(clamp(pow(l, .8), 0., .999) * n);
+  float slow = floor(time * 1.5);
+  if (h(cell + slow * .37) > .995 && l > .2) idx = floor(h(cell * 3.1 + slow) * n);
+  float top = grid.y - cell.y;
+  float speed = 5. + h(vec2(cell.x, 9.)) * 9.;
+  float head = mod(time * speed + h(vec2(cell.x, 4.)) * 300., grid.y + 30.);
+  float tail = head - top;
+  float rain = step(h(vec2(cell.x, 2.)), .12) * step(0., tail) * step(tail, 9.);
+  if (rain > 0.) idx = floor(mix(n * .55, n - 1., h(vec2(cell.x, floor(top + time * 2.)))));
+  vec2 lp = fract(gl_FragCoord.xy / cs);
+  float g = texture2D(tG, vec2((idx + lp.x) / n, lp.y)).r;
+  vec3 tint = mix(vec3(.36, 0., .03), vec3(.95, .05, .14), smoothstep(.04, .45, l));
+  tint = mix(tint, vec3(1., .8, .76), smoothstep(.6, 1., l));
+  vec3 rc = mix(vec3(.5, 0., .05), vec3(1., .55, .55), step(tail, .5)) * (1. - tail / 10.);
+  vec3 o = tint * g * (.45 + .8 * l) + c * vec3(.10, .02, .03);
+  o = mix(o, rc * g, rain);
+  gl_FragColor = vec4(o, 1.);
+}`;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const prog = fs => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+    try {
+      const P1 = prog(SCENE), P2 = prog(ASCII);
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const U = (p, n) => gl.getUniformLocation(p, n);
+      const tex = (filter) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+        return t; };
+
+      // Glyph atlas, characters sorted by ink
+      const CH = " .:-=+*xX#%[]{}()<>/\\|01234589BWM@$&", GS = 32;
+      const mc = document.createElement("canvas"); mc.width = mc.height = GS; const mg = mc.getContext("2d");
+      const font = `bold ${GS * .9}px "JetBrains Mono", ui-monospace, monospace`;
+      const ink = [...CH].map(ch => { mg.clearRect(0, 0, GS, GS); mg.fillStyle = "#fff"; mg.font = font; mg.textAlign = "center"; mg.textBaseline = "middle";
+        mg.fillText(ch, GS / 2, GS / 2 + 1); const d = mg.getImageData(0, 0, GS, GS).data; let s = 0; for (let k = 3; k < d.length; k += 4) s += d[k]; return [ch, s]; })
+        .sort((a, b) => a[1] - b[1]);
+      const at = document.createElement("canvas"); at.width = GS * ink.length; at.height = GS;
+      const ag = at.getContext("2d"); ag.fillStyle = "#000"; ag.fillRect(0, 0, at.width, GS); ag.fillStyle = "#fff"; ag.font = font; ag.textAlign = "center"; ag.textBaseline = "middle";
+      ink.forEach(([ch], i) => ag.fillText(ch, i * GS + GS / 2, GS / 2 + 1));
+      const tG = tex(gl.LINEAR);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, at);
+
+      const tS = tex(gl.LINEAR), fb = gl.createFramebuffer();
+      let gx = 1, gy = 1, cs = 10;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const size = () => {
+        cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+        cs = Math.round((innerWidth < 700 ? 9 : 11) * dpr);
+        gx = Math.ceil(cv.width / cs); gy = Math.ceil(cv.height / cs);
+        gl.bindTexture(gl.TEXTURE_2D, tS);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gx * 2, gy * 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tS, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      };
+      const ro2 = new ResizeObserver(size); ro2.observe(document.documentElement); size();
+
+      const eyes = [[0, .25, 0, 1.75], [-3.8, 1.7, -2, .8], [4, -1, -1.5, .9], [-3, -2, -.6, .55], [2.9, 2.4, -3, .7],
+                    [.3, -2.8, -4, .6], [-5.6, -.3, -5, 1], [6, 1.7, -6, 1.1], [-1.7, 3.2, -6.5, .85], [2.1, -.1, 2.4, .32]];
+      const eyeArr = new Float32Array(eyes.flat());
+      const lids = new Float32Array(10), next = eyes.map(() => 2 + Math.random() * 6), blink = new Float32Array(10);
+      const mouse = [0, 0], look = [0, 0, 5], cam = [0, 0, 8];
+      let lastMove = -1e9;
+      addEventListener("pointermove", e => { mouse[0] = e.clientX / innerWidth * 2 - 1; mouse[1] = -(e.clientY / innerHeight) * 2 + 1; lastMove = performance.now(); });
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      let prev = performance.now();
+
+      const frame = now => {
+        const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+        const t = now / 1000;
+        let mx = mouse[0], my = mouse[1];
+        if (now - lastMove > 4000) { mx = Math.sin(t * .5) * .6; my = Math.sin(t * .37) * .4; }
+        const zc = innerWidth < 700 ? 11 : 8;
+        cam[0] += (mx * .5 - cam[0]) * .05; cam[1] += (my * .35 - cam[1]) * .05; cam[2] = zc;
+        // Cursor ray onto the plane z = 5, the same camera as the shader
+        const f = norm(cam.map(v => -v)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+        const asp = innerWidth / innerHeight, ux = mx * .5 * asp, uy = my * .5;
+        const rd = norm([0, 1, 2].map(k => f[k] * 1.9 + ux * r[k] + uy * u[k]));
+        const tt = (5 - cam[2]) / rd[2];
+        for (let k = 0; k < 3; k++) look[k] += (cam[k] + rd[k] * tt - look[k]) * (still ? 1 : .2);
+        for (let i = 0; i < 10; i++) {
+          next[i] -= dt;
+          if (next[i] < 0 && !still) { blink[i] = .26; next[i] = 2.5 + Math.random() * 7; }
+          if (blink[i] > 0) { blink[i] -= dt; lids[i] = 1 - Math.abs(blink[i] / .26 * 2 - 1); } else lids[i] = 0;
+        }
+        const time = still ? 0 : t;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        // pass 1: the scene at 2x the character grid
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, gx * 2, gy * 2); gl.useProgram(P1);
+        const a1 = gl.getAttribLocation(P1, "p"); gl.enableVertexAttribArray(a1); gl.vertexAttribPointer(a1, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(U(P1, "res"), gx * 2, gy * 2); gl.uniform1f(U(P1, "time"), time);
+        gl.uniform3fv(U(P1, "ro"), cam); gl.uniform3fv(U(P1, "look"), look);
+        gl.uniform4fv(U(P1, "eyes"), eyeArr); gl.uniform1fv(U(P1, "lid"), lids);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        // pass 2: characters
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(P2);
+        const a2 = gl.getAttribLocation(P2, "p"); gl.enableVertexAttribArray(a2); gl.vertexAttribPointer(a2, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tS); gl.uniform1i(U(P2, "tS"), 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tG); gl.uniform1i(U(P2, "tG"), 1);
+        gl.uniform1f(U(P2, "n"), ink.length); gl.uniform1f(U(P2, "cs"), cs); gl.uniform2f(U(P2, "grid"), gx, gy); gl.uniform1f(U(P2, "time"), time);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    } catch (err) { console.error(err); }
+  }
+}
+</script>
+</body>
+</html>

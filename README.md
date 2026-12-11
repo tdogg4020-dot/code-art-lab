@@ -1,15 +1,15 @@
 <h1 align="center">Code art lab</h1>
 
 <p align="center">
-  <a href="https://claude.ai/artifact/NHKkvDJzuPwUz9TipqJ6za"><img src="previews/website.jpg" alt="Code art lab website" width="100%"></a>
+  <a href="https://tdogg4020-dot.github.io/code-art-lab/"><img src="previews/website.jpg" alt="Code art lab website" width="100%"></a>
 </p>
 
 <h1 align="center">
-  <a href="https://claude.ai/artifact/NHKkvDJzuPwUz9TipqJ6za">▶ VIEW THE WEBSITE ◀</a>
+  <a href="https://tdogg4020-dot.github.io/code-art-lab/">▶ VIEW THE WEBSITE ◀</a>
 </h1>
 
 <p align="center">
-  <a href="https://claude.ai/artifact/NHKkvDJzuPwUz9TipqJ6za"><img src="https://img.shields.io/badge/OPEN%20THE%20WEBSITE-e0112b?style=for-the-badge&labelColor=050102" alt="Open the website" height="56"></a>
+  <a href="https://tdogg4020-dot.github.io/code-art-lab/"><img src="https://img.shields.io/badge/OPEN%20THE%20WEBSITE-e0112b?style=for-the-badge&labelColor=050102" alt="Open the website" height="56"></a>
 </p>
 
 ---
